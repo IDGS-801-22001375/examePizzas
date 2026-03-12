@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demon Pizzas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-gray-950">
+
+    <!-- ── Navbar ── -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-4 py-3 sticky top-0 z-40">
+        <div class="max-w-2xl mx-auto flex items-center justify-between">
+
+            <!-- Brand -->
+            <a href="{{ url_for('index') }}" class="flex items-center gap-2">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     class="h-8 w-8 rounded-lg object-cover" alt="Demon Pizzas">
+                <span class="text-white font-black text-lg tracking-wide"
+                      style="font-family:'Oswald',sans-serif;">
+                    DEMON<span class="text-red-500">PIZZAS</span>
+                </span>
+            </a>
+
+            <!-- Nav links (desktop) -->
+            <div class="hidden md:flex items-center gap-1">
+                <a href="{{ url_for('index') }}"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint == 'index' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Inicio
+                </a>
+                <a href="#"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint == 'pedido' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Nuevo Pedido
+                </a>
+                <a href="#"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint == 'ventas_dia' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Por Día
+                </a>
+                <a href="#"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint == 'ventas_mes' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Por Mes
+                </a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- ── Flash messages ── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-xs w-full">
+        {% for category, message in messages %}
+            {% if category == 'success' %}
+            <div class="px-4 py-3 rounded-lg bg-green-900 border border-green-700 text-green-300 text-sm shadow-lg">
+                {{ message }}
+            </div>
+            {% elif category == 'danger' %}
+            <div class="px-4 py-3 rounded-lg bg-red-900 border border-red-700 text-red-300 text-sm shadow-lg">
+                {{ message }}
+            </div>
+            {% elif category == 'warning' %}
+            <div class="px-4 py-3 rounded-lg bg-yellow-900 border border-yellow-700 text-yellow-300 text-sm shadow-lg">
+                {{ message }}
+            </div>
+            {% else %}
+            <div class="px-4 py-3 rounded-lg bg-blue-900 border border-blue-700 text-blue-300 text-sm shadow-lg">
+                {{ message }}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- ── Page content ── -->
+    {% block container %}{% endblock %}
+
+    <!-- ── Bottom navigation ── -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+        <div class="flex items-center bg-gray-900 border border-gray-800 rounded-full px-2 py-1.5 gap-1 shadow-xl">
+
+            <!-- Inicio -->
+            <a href="{{ url_for('index') }}"
+               class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
+                      {% if request.endpoint == 'index' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                </svg>
+                <span class="text-[9px] font-medium uppercase tracking-widest">Inicio</span>
+            </a>
+
+            <!-- Por Día -->
+            <a href="#"
+               class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
+                      {% if request.endpoint == 'ventas_dia' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="text-[9px] font-medium uppercase tracking-widest">Día</span>
+            </a>
+
+            <!-- Botón central: Nuevo Pedido -->
+            <a href="#"
+               class="flex items-center justify-center w-11 h-11 bg-red-600 hover:bg-red-700 rounded-full transition-colors mx-1 shadow-lg">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+            </a>
+
+            <!-- Por Mes -->
+            <a href="#"
+               class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
+                      {% if request.endpoint == 'ventas_mes' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span class="text-[9px] font-medium uppercase tracking-widest">Mes</span>
+            </a>
+
+            <!-- Pedidos -->
+            <a href="#"
+               class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
+                      {% if request.endpoint == 'pedido' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span class="text-[9px] font-medium uppercase tracking-widest">Pedido</span>
+            </a>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+</body>
+
+</html>
