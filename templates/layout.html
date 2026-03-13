@@ -33,20 +33,30 @@
                           {% if request.endpoint == 'index' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
                     Inicio
                 </a>
-                <a href="#"
+                <a href="{{ url_for('pedidos.nuevo') }}"
                    class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
-                          {% if request.endpoint == 'pedido' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                          {% if request.endpoint == 'pedidos.nuevo' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
                     Nuevo Pedido
                 </a>
-                <a href="#"
+                <a href="{{ url_for('reportes.por_dia') }}"
                    class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
-                          {% if request.endpoint == 'ventas_dia' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                          {% if request.endpoint == 'reportes.por_dia' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
                     Por Día
                 </a>
-                <a href="#"
+                <a href="{{ url_for('reportes.por_mes') }}"
                    class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
-                          {% if request.endpoint == 'ventas_mes' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                          {% if request.endpoint == 'reportes.por_mes' %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
                     Por Mes
+                </a>
+                <a href="{{ url_for('clientes.index') }}"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint.startswith('clientes.') %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Clientes
+                </a>
+                <a href="{{ url_for('pizzas.index') }}"
+                   class="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors
+                          {% if request.endpoint.startswith('pizzas.') %}bg-red-600 text-white{% else %}text-gray-400 hover:bg-gray-800 hover:text-white{% endif %}">
+                    Pizzas
                 </a>
             </div>
 
@@ -98,9 +108,9 @@
             </a>
 
             <!-- Por Día -->
-            <a href="#"
+            <a href="{{ url_for('reportes.por_dia') }}"
                class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
-                      {% if request.endpoint == 'ventas_dia' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                      {% if request.endpoint == 'reportes.por_dia' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
@@ -108,7 +118,7 @@
             </a>
 
             <!-- Botón central: Nuevo Pedido -->
-            <a href="#"
+            <a href="{{ url_for('pedidos.nuevo') }}"
                class="flex items-center justify-center w-11 h-11 bg-red-600 hover:bg-red-700 rounded-full transition-colors mx-1 shadow-lg">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -116,9 +126,9 @@
             </a>
 
             <!-- Por Mes -->
-            <a href="#"
+            <a href="{{ url_for('reportes.por_mes') }}"
                class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
-                      {% if request.endpoint == 'ventas_mes' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                      {% if request.endpoint == 'reportes.por_mes' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
@@ -126,9 +136,9 @@
             </a>
 
             <!-- Pedidos -->
-            <a href="#"
+            <a href="{{ url_for('pedidos.index') }}"
                class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-colors
-                      {% if request.endpoint == 'pedido' %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
+                      {% if request.endpoint in ['pedidos.index', 'pedidos.detalle'] %}text-red-500{% else %}text-gray-500 hover:text-gray-300{% endif %}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>

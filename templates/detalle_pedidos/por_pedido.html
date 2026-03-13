@@ -1,0 +1,58 @@
+{% extends 'layout.html' %}
+
+{% block container %}
+<div class="min-h-screen bg-gray-950 pb-24">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-white tracking-tight" style="font-family:'Oswald',sans-serif;">Detalle (consulta) pedido #{{ pedido.id_pedido }}</h1>
+        <p class="text-sm text-gray-400">Vista alternativa desde el módulo de detalle.</p>
+      </div>
+      <a href="{{ url_for('pedidos.detalle', id_pedido=pedido.id_pedido) }}" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-semibold">
+        Ver vista principal
+      </a>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-gray-800 bg-gray-900 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+        <div class="text-sm text-gray-300">
+          Cliente: <span class="text-white font-semibold">{{ pedido.cliente.nombre }}</span>
+          <span class="text-gray-500">({{ pedido.fecha.strftime('%Y-%m-%d %H:%M') if pedido.fecha else '-' }})</span>
+        </div>
+        <div class="text-sm text-gray-300">
+          Total:
+          <span class="font-black text-white">${{ '%.2f'|format(total) }}</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-900/60 text-gray-400">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold">Pizza</th>
+              <th class="text-left px-4 py-3 font-semibold">Tamaño</th>
+              <th class="text-left px-4 py-3 font-semibold">Cantidad</th>
+              <th class="text-left px-4 py-3 font-semibold">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-800 text-gray-200">
+            {% for d in detalles %}
+            <tr class="hover:bg-gray-900/40">
+              <td class="px-4 py-3 text-white font-semibold">{{ d.pizza.nombre }}</td>
+              <td class="px-4 py-3 text-gray-300">{{ d.pizza.tamano }}</td>
+              <td class="px-4 py-3 text-gray-300">{{ d.cantidad }}</td>
+              <td class="px-4 py-3 text-gray-300">${{ '%.2f'|format(d.subtotal) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="px-4 py-8 text-center text-gray-500">Sin registros.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
