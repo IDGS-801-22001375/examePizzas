@@ -1,5 +1,5 @@
-from wtforms import Form, StringField, SelectField, IntegerField, DateField, SubmitField, validators
-
+from wtforms import Form, StringField, SelectField 
+from wtforms import IntegerField, DateField, SubmitField, validators, SelectMultipleField
 # Constantes para pizzas fijas (sin tabla pizzas)
 TAMANOS_PRECIOS = {
     'Chica': 100.00,
@@ -14,7 +14,6 @@ TAMANOS_CHOICES = [
 ]
 
 INGREDIENTES_CHOICES = [
-    ('', 'Selecciona un ingrediente'),
     ('Pepperoni', 'Pepperoni'),
     ('Champiñones', 'Champiñones'),
     ('Jalapeños', 'Jalapeños'),
@@ -67,7 +66,7 @@ class PedidoForm(Form):
 
 class DetallePedidoForm(Form):
     tamano = SelectField('Tamaño', [validators.DataRequired(message='Requerido')], choices=TAMANOS_CHOICES)
-    ingrediente = SelectField('Ingrediente', [validators.DataRequired(message='Requerido')], choices=INGREDIENTES_CHOICES)
+    ingrediente = SelectMultipleField('Ingrediente', [validators.DataRequired(message='Selecciona al menos uno')], choices=INGREDIENTES_CHOICES)
     cantidad = IntegerField('Cantidad', [validators.DataRequired(message='Requerido'), validators.NumberRange(min=1, message='Mínimo 1')])
     submit = SubmitField('Agregar')
 

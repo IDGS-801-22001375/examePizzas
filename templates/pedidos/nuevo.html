@@ -81,13 +81,23 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pizza_form.ingrediente.label.text }}</label>
-            <select name="ingrediente" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <label class="block text-xs font-semibold text-gray-600 mb-2">
+              {{ pizza_form.ingrediente.label.text }}
+            </label>
+          
+            <div class="grid grid-cols-2 gap-2">
               {% for val, label in pizza_form.ingrediente.choices %}
-              <option value="{{ val }}" {% if pizza_form.ingrediente.data == val %}selected{% endif %}>{{ label }}</option>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" name="ingrediente" value="{{ val }}"
+                       class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                {{ label }}
+              </label>
               {% endfor %}
-            </select>
-            {% for err in pizza_form.ingrediente.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
+            </div>
+          
+            {% for err in pizza_form.ingrediente.errors %}
+            <p class="text-xs text-red-500 mt-1">{{ err }}</p>
+            {% endfor %}
           </div>
 
           <div>

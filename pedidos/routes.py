@@ -60,7 +60,7 @@ def nuevo():
 
         if action == "add_pizza" and form_pizza.validate():
             tamano = form_pizza.tamano.data
-            ingrediente = form_pizza.ingrediente.data or ""
+            ingrediente = ", ".join(form_pizza.ingrediente.data)
             cantidad = int(form_pizza.cantidad.data)
             precio_unit = TAMANOS_PRECIOS.get(tamano, 0)
             subtotal = Decimal(str(precio_unit)) * cantidad
