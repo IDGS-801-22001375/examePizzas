@@ -1,21 +1,22 @@
 {% extends 'layout.html' %}
 
 {% block container %}
-<div class="min-h-screen bg-gray-950 pb-24">
+
+<div class="min-h-screen bg-gray-50 pb-24">
   <div class="max-w-5xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-black text-white tracking-tight" style="font-family:'Oswald',sans-serif;">Pedidos</h1>
-        <p class="text-sm text-gray-400">Últimos pedidos registrados (máx. 50).</p>
+        <h1 class="text-2xl font-black text-gray-900 tracking-tight" style="font-family:'Oswald',sans-serif;">Pedidos</h1>
+        <p class="text-sm text-gray-500">Últimos pedidos registrados (máx. 50).</p>
       </div>
       <a href="{{ url_for('pedidos.nuevo') }}" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
         Nuevo pedido
       </a>
     </div>
 
-    <div class="mt-6 overflow-hidden rounded-xl border border-gray-800 bg-gray-900">
+    <div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       <table class="w-full text-sm">
-        <thead class="bg-gray-900/60 text-gray-400">
+        <thead class="bg-gray-100 text-gray-600">
           <tr>
             <th class="text-left px-4 py-3 font-semibold">Folio</th>
             <th class="text-left px-4 py-3 font-semibold">Cliente</th>
@@ -24,17 +25,17 @@
             <th class="text-right px-4 py-3 font-semibold">Acciones</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-800 text-gray-200">
+        <tbody class="divide-y divide-gray-200 text-gray-800">
           {% for p in pedidos %}
-          <tr class="hover:bg-gray-900/40">
-            <td class="px-4 py-3 text-gray-400">#{{ p.id_pedido }}</td>
-            <td class="px-4 py-3 font-semibold text-white">{{ p.cliente.nombre }}</td>
-            <td class="px-4 py-3 text-gray-300">{{ p.fecha.strftime('%Y-%m-%d %H:%M') if p.fecha else '-' }}</td>
-            <td class="px-4 py-3 text-gray-300">${{ '%.2f'|format(p.total) }}</td>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-500">#{{ p.id_pedido }}</td>
+            <td class="px-4 py-3 font-semibold text-gray-900">{{ p.cliente.nombre }}</td>
+            <td class="px-4 py-3 text-gray-700">{{ p.fecha.strftime('%Y-%m-%d %H:%M') if p.fecha else '-' }}</td>
+            <td class="px-4 py-3 text-gray-700">${{ '%.2f'|format(p.total) }}</td>
             <td class="px-4 py-3">
               <div class="flex justify-end">
                 <a href="{{ url_for('pedidos.detalle', id_pedido=p.id_pedido) }}"
-                   class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold">
+                   class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold">
                   Ver detalle
                 </a>
               </div>
@@ -51,4 +52,3 @@
   </div>
 </div>
 {% endblock %}
-

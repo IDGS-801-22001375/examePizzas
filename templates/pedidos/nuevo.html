@@ -1,98 +1,104 @@
 {% extends 'layout.html' %}
 
 {% block container %}
-<div class="min-h-screen bg-gray-950 pb-24">
+
+<div class="min-h-screen bg-gray-50 pb-24">
   <div class="max-w-5xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-black text-white tracking-tight" style="font-family:'Oswald',sans-serif;">Nuevo pedido</h1>
-        <p class="text-sm text-gray-400">Selecciona cliente, agrega pizzas y termina el pedido.</p>
+        <h1 class="text-2xl font-black text-gray-900 tracking-tight" style="font-family:'Oswald',sans-serif;">Nuevo pedido</h1>
+        <p class="text-sm text-gray-500">Selecciona cliente, agrega pizzas y termina el pedido.</p>
       </div>
-      <a href="{{ url_for('pedidos.index') }}" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-semibold">
+      <a href="{{ url_for('pedidos.index') }}" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold">
         Ver pedidos
       </a>
     </div>
 
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Cliente / Fecha -->
-      <div class="rounded-2xl border border-gray-800 bg-gray-900 p-6">
-        <h2 class="text-white font-bold mb-4">Datos del pedido</h2>
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 class="text-gray-900 font-bold mb-4">Datos del pedido</h2>
 
         <form method="post" class="space-y-4">
-          {{ pedido_form.hidden_tag() }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
           <input type="hidden" name="action" value="set_cliente" />
 
           <div>
-            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pedido_form.cliente_id.label }}</label>
-            {{ pedido_form.cliente_id(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-            {% for err in pedido_form.cliente_id.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pedido_form.cliente_id.label.text }}</label>
+            <select name="cliente_id" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <option value="">Selecciona cliente</option>
+              {% for val, label in pedido_form.cliente_id.choices %}
+              <option value="{{ val }}" {% if pedido_form.cliente_id.data == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% for err in pedido_form.cliente_id.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pedido_form.fecha.label }}</label>
-            {{ pedido_form.fecha(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
+            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pedido_form.fecha.label.text }}</label>
+            <input type="date" name="fecha" value="{{ pedido_form.fecha.data.isoformat() if pedido_form.fecha.data else '' }}"
+                   class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
             <p class="text-xs text-gray-500 mt-1">Si no seleccionas fecha, se usa la fecha/hora actual.</p>
-            {% for err in pedido_form.fecha.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+            {% for err in pedido_form.fecha.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2">
-            <a href="{{ url_for('clientes.nuevo') }}" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-semibold">
+            <a href="{{ url_for('clientes.nuevo') }}" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold">
               Nuevo cliente
             </a>
-            <button class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
               Guardar cliente en pedido
             </button>
           </div>
         </form>
 
-        <div class="mt-5 border-t border-gray-800 pt-4">
-          <p class="text-xs text-gray-400">
-            <span class="font-semibold text-white">Cliente actual:</span>
+        <div class="mt-5 border-t border-gray-200 pt-4">
+          <p class="text-xs text-gray-500">
+            <span class="font-semibold text-gray-900">Cliente actual:</span>
             {% if cliente_actual %}
-              {{ cliente_actual.nombre }} (#{{
-              cliente_actual.id_cliente }})
+              {{ cliente_actual.nombre }} (#{{ cliente_actual.id_cliente }})
             {% else %}
-              <span class="text-gray-500">No asignado</span>
+              <span class="text-gray-400">No asignado</span>
             {% endif %}
           </p>
         </div>
       </div>
 
-      <!-- Agregar pizza -->
-      <div class="rounded-2xl border border-gray-800 bg-gray-900 p-6">
-        <h2 class="text-white font-bold mb-4">Agregar pizza</h2>
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 class="text-gray-900 font-bold mb-4">Agregar pizza</h2>
 
         <form method="post" class="space-y-4">
-          {{ pizza_form.hidden_tag() }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
           <input type="hidden" name="action" value="add_pizza" />
 
           <div>
-            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pizza_form.pizza_id.label }}</label>
-            {{ pizza_form.pizza_id(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-            {% for err in pizza_form.pizza_id.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pizza_form.tamano.label }}</label>
-              {{ pizza_form.tamano(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-              {% for err in pizza_form.tamano.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pizza_form.cantidad.label }}</label>
-              {{ pizza_form.cantidad(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-              {% for err in pizza_form.cantidad.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
-            </div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pizza_form.tamano.label.text }}</label>
+            <select name="tamano" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500">
+              {% for val, label in pizza_form.tamano.choices %}
+              <option value="{{ val }}" {% if pizza_form.tamano.data == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% for err in pizza_form.tamano.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ pizza_form.ingredientes.label }}</label>
-            {{ pizza_form.ingredientes(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600", rows="3") }}
-            {% for err in pizza_form.ingredientes.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pizza_form.ingrediente.label.text }}</label>
+            <select name="ingrediente" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500">
+              {% for val, label in pizza_form.ingrediente.choices %}
+              <option value="{{ val }}" {% if pizza_form.ingrediente.data == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% for err in pizza_form.ingrediente.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">{{ pizza_form.cantidad.label.text }}</label>
+            <input type="number" name="cantidad" value="{{ pizza_form.cantidad.data or 1 }}" min="1"
+                   class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
+            {% for err in pizza_form.cantidad.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
           </div>
 
           <div class="flex items-center justify-end pt-2">
-            <button class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
               Agregar
             </button>
           </div>
@@ -100,38 +106,38 @@
       </div>
     </div>
 
-    <!-- Tabla de detalle (temporal) -->
-    <div class="mt-6 rounded-2xl border border-gray-800 bg-gray-900 overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
-        <h2 class="text-white font-bold">Detalle del pedido</h2>
-        <div class="text-sm text-gray-300">
+    <div class="mt-6 rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <h2 class="text-gray-900 font-bold">Detalle del pedido</h2>
+        <div class="text-sm text-gray-600">
           Total temporal:
-          <span class="font-black text-white">${{ '%.2f'|format(total_tmp) }}</span>
+          <span class="font-black text-gray-900">${{ '%.2f'|format(total_tmp) }}</span>
         </div>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="bg-gray-900/60 text-gray-400">
+          <thead class="bg-gray-100 text-gray-600">
             <tr>
               <th class="text-left px-4 py-3 font-semibold">Tamaño</th>
-              <th class="text-left px-4 py-3 font-semibold">Ingredientes</th>
+              <th class="text-left px-4 py-3 font-semibold">Ingrediente</th>
               <th class="text-left px-4 py-3 font-semibold">Cantidad</th>
               <th class="text-left px-4 py-3 font-semibold">Subtotal</th>
               <th class="text-right px-4 py-3 font-semibold">Acción</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-800 text-gray-200">
+          <tbody class="divide-y divide-gray-200 text-gray-800">
             {% for it in tmp['items'] %}
-            <tr class="hover:bg-gray-900/40">
-              <td class="px-4 py-3 text-white font-semibold">{{ it.tamano }}</td>
-              <td class="px-4 py-3 text-gray-300">{{ it.ingredientes or '-' }}</td>
-              <td class="px-4 py-3 text-gray-300">{{ it.cantidad }}</td>
-              <td class="px-4 py-3 text-gray-300">${{ it.subtotal }}</td>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-3 font-semibold text-gray-900">{{ it.tamano }}</td>
+              <td class="px-4 py-3 text-gray-700">{{ it.ingredientes or '-' }}</td>
+              <td class="px-4 py-3 text-gray-700">{{ it.cantidad }}</td>
+              <td class="px-4 py-3 text-gray-700">${{ it.subtotal }}</td>
               <td class="px-4 py-3">
                 <div class="flex justify-end">
                   <form method="post" action="{{ url_for('pedidos.quitar_item', item_id=it.item_id) }}">
-                    <button class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-semibold">
                       Quitar
                     </button>
                   </form>
@@ -147,10 +153,11 @@
         </table>
       </div>
 
-      <div class="px-6 py-4 border-t border-gray-800 flex items-center justify-end">
+      <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end">
         <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
           <input type="hidden" name="action" value="finalizar" />
-          <button class="px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-sm font-black">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-black">
             Terminar pedido
           </button>
         </form>
@@ -159,4 +166,3 @@
   </div>
 </div>
 {% endblock %}
-

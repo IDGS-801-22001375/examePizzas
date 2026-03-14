@@ -1,39 +1,38 @@
 from flask import Flask, render_template
+from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
 
-from config import Config
+from config import DevelopmentConfig
 from models import db
 
-from clientes import bp as clientes_bp
-from pizzas import bp as pizzas_bp
-from pedidos import bp as pedidos_bp
-from detalle_pedidos import bp as detalle_pedidos_bp
-from reportes import bp as reportes_bp
+from clientes import clientes
+from pedidos import pedidos
+from detalle_pedidos import detalle_pedidos
+from reportes import reportes
 
-def create_app() -> Flask:
-	app = Flask(__name__)
-	app.config.from_object(Config)
+app = Flask(__name__)
+app.config.from_object(DevelopmentConfig)
+csrf = CSRFProtect(app)
+db.init_app(app)
+migrate = Migrate(app, db)
 
-	db.init_app(app)
-	Migrate(app, db)
+app.register_blueprint(clientes)
+app.register_blueprint(pedidos)
+app.register_blueprint(detalle_pedidos)
+app.register_blueprint(reportes)
 
-	app.register_blueprint(clientes_bp)
-	app.register_blueprint(pizzas_bp)
-	app.register_blueprint(pedidos_bp)
-	app.register_blueprint(detalle_pedidos_bp)
-	app.register_blueprint(reportes_bp)
 
-	@app.get("/")
-	@app.get("/index")
-	def index():
-		return render_template("index.html")
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
 
-	@app.errorhandler(404)
-	def not_found(_err):
-		return render_template("404.html"), 404
 
-	return app
+@app.route("/")
+@app.route("/index")
+def index():
+    return render_template("index.html")
 
-if __name__ == '__main__':
-	app = create_app()
-	app.run(debug=True)
+
+if __name__ == "__main__":
+    csrf.init_app(app)
+    app.run(port=5002, debug=True)

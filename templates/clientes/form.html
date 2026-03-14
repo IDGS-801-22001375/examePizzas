@@ -1,42 +1,44 @@
 {% extends 'layout.html' %}
 
 {% block container %}
-<div class="min-h-screen bg-gray-950 pb-24">
+
+<div class="min-h-screen bg-gray-50 pb-24">
   <div class="max-w-xl mx-auto px-4 py-10">
     <div class="mb-6">
-      <h1 class="text-2xl font-black text-white tracking-tight" style="font-family:'Oswald',sans-serif;">{{ title }}</h1>
-      <p class="text-sm text-gray-400">Captura los datos del cliente.</p>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight" style="font-family:'Oswald',sans-serif;">{{ title }}</h1>
+      <p class="text-sm text-gray-500">Captura los datos del cliente.</p>
     </div>
 
-    <div class="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <form method="post" class="space-y-4">
-        {{ form.hidden_tag() }}
-
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
         <div>
-          <label class="block text-xs font-semibold text-gray-400 mb-1">{{ form.nombre.label }}</label>
-          {{ form.nombre(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-          {% for err in form.nombre.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+          <label class="block text-xs font-semibold text-gray-600 mb-1">{{ form.nombre.label.text }}</label>
+          <input type="text" name="nombre" value="{{ form.nombre.data or '' }}" placeholder="Nombre"
+                 class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
+          {% for err in form.nombre.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-gray-400 mb-1">{{ form.direccion.label }}</label>
-          {{ form.direccion(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-          {% for err in form.direccion.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+          <label class="block text-xs font-semibold text-gray-600 mb-1">{{ form.direccion.label.text }}</label>
+          <input type="text" name="direccion" value="{{ form.direccion.data or '' }}" placeholder="Dirección"
+                 class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
+          {% for err in form.direccion.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-gray-400 mb-1">{{ form.telefono.label }}</label>
-          {{ form.telefono(class_="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-red-600") }}
-          {% for err in form.telefono.errors %}<p class="text-xs text-red-400 mt-1">{{ err }}</p>{% endfor %}
+          <label class="block text-xs font-semibold text-gray-600 mb-1">{{ form.telefono.label.text }}</label>
+          <input type="text" name="telefono" value="{{ form.telefono.data or '' }}" placeholder="Teléfono"
+                 class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
+          {% for err in form.telefono.errors %}<p class="text-xs text-red-500 mt-1">{{ err }}</p>{% endfor %}
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
-          <a href="{{ url_for('clientes.index') }}" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-semibold">Cancelar</a>
-          {{ form.submit(class_="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold") }}
+          <a href="{{ url_for('clientes.index') }}" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold">Cancelar</a>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 </div>
 {% endblock %}
-

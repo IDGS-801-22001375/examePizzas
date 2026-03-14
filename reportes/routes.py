@@ -1,16 +1,9 @@
-from __future__ import annotations
-
 from decimal import Decimal
 
-from flask import render_template
-from sqlalchemy import extract, func
-from sqlalchemy.orm import joinedload
-
+from . import reportes
+from models import db, Pedido
+from flask import render_template, request
 from forms import ReporteDiaForm, ReporteMesForm
-from models import Pedido, db
-
-from . import bp
-
 
 DAY_ES_TO_EN = {
     "lunes": "Monday",
@@ -38,44 +31,51 @@ MONTH_ES_TO_NUM = {
 }
 
 
-@bp.route("/por-dia", methods=["GET", "POST"])
+@reportes.route("/por-dia", methods=['GET', 'POST'])
 def por_dia():
-    form = ReporteDiaForm()
-    pedidos = []
+    form = ReporteDiaForm(request.form)
+    pedidos_lista = []
     total = Decimal("0.00")
     dia_es = None
 
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate():
         dia_es = form.dia.data
         dia_en = DAY_ES_TO_EN.get(dia_es)
-        pedidos = (
-            Pedido.query.options(joinedload(Pedido.cliente))
-            .filter(func.dayname(Pedido.fecha) == dia_en)
-            .order_by(Pedido.fecha.desc())
-            .all()
-        )
-        total = sum((p.total for p in pedidos), Decimal("0.00"))
+        from sqlalchemy import func
+        pedidos_lista = db.session.query(Pedido).filter(
+            func.dayname(Pedido.fecha) == dia_en
+        ).order_by(Pedido.fecha.desc()).all()
+        total = sum((p.total for p in pedidos_lista), Decimal("0.00"))
 
-    return render_template("reportes/por_dia.html", form=form, pedidos=pedidos, total=total, dia_es=dia_es)
+    return render_template(
+        "reportes/por_dia.html",
+        form=form,
+        pedidos=pedidos_lista,
+        total=total,
+        dia_es=dia_es,
+    )
 
 
-@bp.route("/por-mes", methods=["GET", "POST"])
+@reportes.route("/por-mes", methods=['GET', 'POST'])
 def por_mes():
-    form = ReporteMesForm()
-    pedidos = []
+    form = ReporteMesForm(request.form)
+    pedidos_lista = []
     total = Decimal("0.00")
     mes_es = None
 
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate():
         mes_es = form.mes.data
         mes_num = MONTH_ES_TO_NUM.get(mes_es)
-        pedidos = (
-            Pedido.query.options(joinedload(Pedido.cliente))
-            .filter(extract("month", Pedido.fecha) == mes_num)
-            .order_by(Pedido.fecha.desc())
-            .all()
-        )
-        total = sum((p.total for p in pedidos), Decimal("0.00"))
+        from sqlalchemy import extract
+        pedidos_lista = db.session.query(Pedido).filter(
+            extract("month", Pedido.fecha) == mes_num
+        ).order_by(Pedido.fecha.desc()).all()
+        total = sum((p.total for p in pedidos_lista), Decimal("0.00"))
 
-    return render_template("reportes/por_mes.html", form=form, pedidos=pedidos, total=total, mes_es=mes_es)
-
+    return render_template(
+        "reportes/por_mes.html",
+        form=form,
+        pedidos=pedidos_lista,
+        total=total,
+        mes_es=mes_es,
+    )

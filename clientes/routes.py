@@ -1,25 +1,31 @@
-from flask import flash, redirect, render_template, request, url_for
-
-from forms import ClienteForm
-from models import Cliente, db
-
-from . import bp
+from . import clientes
+from models import db, Cliente
+from flask import render_template, request, redirect, url_for, flash
+import forms
 
 
-@bp.get("/")
+@clientes.route("/", methods=['GET'])
 def index():
     q = (request.args.get("q") or "").strip()
-    query = Cliente.query
+    query = db.session.query(Cliente)
     if q:
-        query = query.filter(Cliente.nombre.like(f"%{q}%"))
-    clientes = query.order_by(Cliente.id_cliente.desc()).all()
-    return render_template("clientes/index.html", clientes=clientes, q=q)
+        query = query.filter(Cliente.nombre.like("%" + q + "%"))
+    clientes_lista = query.order_by(Cliente.id_cliente.desc()).all()
+    return render_template("clientes/index.html", clientes=clientes_lista, q=q)
 
 
-@bp.route("/nuevo", methods=["GET", "POST"])
+@clientes.route("/<int:id_cliente>", methods=['GET'])
+def detalle(id_cliente):
+    cliente = db.session.query(Cliente).filter(Cliente.id_cliente == id_cliente).first()
+    if not cliente:
+        return render_template("404.html"), 404
+    return render_template("clientes/detalle.html", cliente=cliente)
+
+
+@clientes.route("/nuevo", methods=['GET', 'POST'])
 def nuevo():
-    form = ClienteForm()
-    if form.validate_on_submit():
+    form = forms.ClienteForm(request.form)
+    if request.method == 'POST' and form.validate():
         cliente = Cliente(
             nombre=form.nombre.data.strip(),
             direccion=form.direccion.data.strip(),
@@ -28,29 +34,32 @@ def nuevo():
         db.session.add(cliente)
         db.session.commit()
         flash("Cliente registrado correctamente.", "success")
-        return redirect(url_for("clientes.index"))
+        return redirect(url_for('clientes.index'))
     return render_template("clientes/form.html", form=form, title="Nuevo cliente")
 
 
-@bp.route("/<int:id_cliente>/editar", methods=["GET", "POST"])
-def editar(id_cliente: int):
-    cliente = Cliente.query.get_or_404(id_cliente)
-    form = ClienteForm(obj=cliente)
-    if form.validate_on_submit():
+@clientes.route("/<int:id_cliente>/editar", methods=['GET', 'POST'])
+def editar(id_cliente):
+    cliente = db.session.query(Cliente).filter(Cliente.id_cliente == id_cliente).first()
+    if not cliente:
+        return render_template("404.html"), 404
+    form = forms.ClienteForm(request.form, obj=cliente)
+    if request.method == 'POST' and form.validate():
         cliente.nombre = form.nombre.data.strip()
         cliente.direccion = form.direccion.data.strip()
         cliente.telefono = (form.telefono.data or "").strip() or None
         db.session.commit()
         flash("Cliente actualizado.", "success")
-        return redirect(url_for("clientes.index"))
+        return redirect(url_for('clientes.index'))
     return render_template("clientes/form.html", form=form, title="Editar cliente")
 
 
-@bp.post("/<int:id_cliente>/eliminar")
-def eliminar(id_cliente: int):
-    cliente = Cliente.query.get_or_404(id_cliente)
+@clientes.route("/<int:id_cliente>/eliminar", methods=['POST'])
+def eliminar(id_cliente):
+    cliente = db.session.query(Cliente).filter(Cliente.id_cliente == id_cliente).first()
+    if not cliente:
+        return render_template("404.html"), 404
     db.session.delete(cliente)
     db.session.commit()
     flash("Cliente eliminado.", "success")
-    return redirect(url_for("clientes.index"))
-
+    return redirect(url_for('clientes.index'))
